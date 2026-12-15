@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f0f0f5">
 <link rel="icon" href="data:,">
-<link rel="preload" as="script" href="app.964cdd1efb.js">
+<link rel="preload" as="script" href="app.05b5cc8b34.js">
 <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Lensflare.js">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" fetchpriority="low">
@@ -66,6 +66,117 @@ body { font-family: Arial, sans-serif; background:#0a0a0a; overflow-x: hidden; h
   color:#2a3248; font:400 13.5px/1.45 Arial,Helvetica,sans-serif; text-align:center;
   transform:translate(-50%, 12px); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
 .shop-toast.on { opacity:1; transform:translate(-50%, 0); }
+/* GFX: the graphics level's panel, over the footer's GRAPHICS button (same frost as the toast) */
+.gfx-pop { position:fixed; left:50%; bottom:calc(64px + env(safe-area-inset-bottom, 0px)); z-index:60;
+  max-width:calc(100vw - 24px); padding:11px 12px 9px; border-radius:18px;
+  background:rgba(240,240,245,.9); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.6); box-shadow:0 4px 18px rgba(20,30,60,.18);
+  color:#2a3248; font:400 12px/1.4 Arial,Helvetica,sans-serif; text-align:center;
+  opacity:0; visibility:hidden; transform:translate(-50%, 8px);
+  transition:opacity .2s, transform .2s, visibility 0s linear .2s; }
+.gfx-pop.on { opacity:1; visibility:visible; transform:translate(-50%, 0); transition:opacity .2s, transform .2s; }
+.gfx-h { font-weight:600; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; margin-bottom:8px; color:#3a4258; }
+.gfx-row { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+.gfx-row button { min-width:34px; height:34px; padding:0 9px; border-radius:999px; border:1px solid rgba(42,50,72,.16);
+  background:rgba(255,255,255,.6); color:#2a3248; font:600 12.5px/1 Arial,Helvetica,sans-serif; cursor:pointer; }
+.gfx-row button:hover { border-color:rgba(6,116,106,.55); }
+.gfx-row button[aria-pressed="true"] { background:#2a3248; border-color:#2a3248; color:#fff; }
+.gfx-row button:focus-visible { outline:2px solid #06746a; outline-offset:2px; }
+.gfx-n { margin-top:8px; min-height:16px; color:#3a4258; font-size:11.5px; }
+/* SETTINGS: the game's settings panel (settings-module.js), in the same frost */
+.gs-back { position:fixed; inset:0; z-index:125; display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+  padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background:rgba(12,16,28,.34); opacity:0; transition:opacity .18s; }
+.gs-back[hidden] { display:none; }
+.gs-back.on { opacity:1; }
+.gs { box-sizing:border-box; width:min(540px, 100%); max-height:100%; display:flex; flex-direction:column;
+  border-radius:22px; background:rgba(240,240,245,.93); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.6); box-shadow:0 18px 50px rgba(10,16,32,.32);
+  color:#2a3248; font:400 13px/1.4 Arial,Helvetica,sans-serif; text-align:left; transform:translateY(10px) scale(.98); transition:transform .2s cubic-bezier(.2,.8,.2,1); }
+.gs-back.on .gs { transform:none; }
+.gs:focus { outline:none; }
+.gs-flat .gs { background:#f0f0f5; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.gs-top { display:flex; align-items:center; gap:10px; padding:16px 14px 12px 22px; }
+.gs-t { margin:0; font:700 20px/1.2 Arial,Helvetica,sans-serif; color:#2a3248; }
+.gs-sub { font-size:12px; color:#5a6278; margin-top:2px; }
+.gs-sub:empty { display:none; }
+.gs-x { margin-left:auto; flex:none; width:38px; height:38px; border-radius:50%; border:0; background:rgba(42,50,72,.08);
+  color:#2a3248; font:400 24px/1 Arial,Helvetica,sans-serif; cursor:pointer; }
+.gs-x:hover { background:rgba(42,50,72,.15); }
+.gs-tabs { display:flex; gap:2px; margin:0 16px; padding:3px; border-radius:999px; background:rgba(42,50,72,.08); }
+.gs-tabs button { flex:1 1 0; min-width:0; height:34px; padding:0 6px; border:0; border-radius:999px; background:transparent;
+  color:#3a4258; font:600 13px/1 Arial,Helvetica,sans-serif; cursor:pointer; white-space:nowrap; }
+.gs-tabs button:hover { color:#2a3248; }
+.gs-tabs button[aria-selected="true"] { background:#fff; color:#2a3248; box-shadow:0 1px 4px rgba(20,30,60,.16); }
+.gs-body { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; padding:6px 22px 4px; }
+.gs-row { padding:12px 0 11px; border-bottom:1px solid rgba(42,50,72,.09); }
+.gs-l { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.gs-n { font-weight:600; font-size:14px; color:#2a3248; }
+.gs-v { flex:none; font-weight:600; font-size:14px; color:#06746a; font-variant-numeric:tabular-nums; text-align:right; }
+.gs-h { color:#5a6278; font-size:12px; margin-top:3px; }
+.gs-small { margin-top:12px; }
+.gs input[type=range] { -webkit-appearance:none; appearance:none; display:block; width:100%; height:28px; margin:3px 0 0; padding:0;
+  background:transparent; cursor:pointer; touch-action:pan-y; }
+.gs input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:3px;
+  background:linear-gradient(to right, #06746a var(--p, 50%), rgba(42,50,72,.17) var(--p, 50%)); }
+.gs input[type=range]::-moz-range-track { height:6px; border-radius:3px; background:rgba(42,50,72,.17); }
+.gs input[type=range]::-moz-range-progress { height:6px; border-radius:3px; background:#06746a; }
+.gs input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; margin-top:-8px; border-radius:50%;
+  background:#fff; border:1px solid rgba(42,50,72,.22); box-shadow:0 1px 4px rgba(20,30,60,.28); }
+.gs input[type=range]::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:#fff; border:1px solid rgba(42,50,72,.22);
+  box-shadow:0 1px 4px rgba(20,30,60,.28); }
+.gs input[type=range]:focus { outline:none; }
+.gs input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 4px rgba(6,116,106,.3), 0 1px 4px rgba(20,30,60,.28); }
+.gs input[type=range]:focus-visible::-moz-range-thumb { box-shadow:0 0 0 4px rgba(6,116,106,.3), 0 1px 4px rgba(20,30,60,.28); }
+.gs-sw { display:flex; align-items:center; gap:16px; }
+.gs-sw > div { flex:1 1 auto; min-width:0; }
+.gs-sw > button { position:relative; flex:none; width:48px; height:28px; padding:0; border-radius:999px; border:0;
+  background:rgba(42,50,72,.24); cursor:pointer; transition:background .15s; }
+.gs-sw > button::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff;
+  box-shadow:0 1px 3px rgba(20,30,60,.3); transition:transform .15s; }
+.gs-sw > button[aria-checked="true"] { background:#06746a; }
+.gs-sw > button[aria-checked="true"]::after { transform:translateX(20px); }
+.gs-lv { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.gs-lv button { flex:1 0 34px; height:36px; padding:0 8px; border-radius:999px; border:1px solid rgba(42,50,72,.16);
+  background:rgba(255,255,255,.7); color:#2a3248; font:600 13px/1 Arial,Helvetica,sans-serif; cursor:pointer; }
+.gs-lv button:first-child { flex-basis:54px; }
+.gs-lv button:hover { border-color:rgba(6,116,106,.55); }
+.gs-lv button[aria-checked="true"] { background:#2a3248; border-color:#2a3248; color:#fff; }
+.gs-reset { display:block; margin:8px 0 10px; padding:8px 0; border:0; background:none; color:#06746a;
+  font:600 13px/1 Arial,Helvetica,sans-serif; cursor:pointer; }
+.gs-reset:hover { text-decoration:underline; }
+.gs-foot { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px 16px; border-top:1px solid rgba(42,50,72,.1); }
+.gs-foot button { height:40px; padding:0 16px; border-radius:999px; border:1px solid rgba(42,50,72,.18); background:rgba(255,255,255,.7);
+  color:#2a3248; font:600 13.5px/1 Arial,Helvetica,sans-serif; cursor:pointer; }
+.gs-foot button:hover { border-color:rgba(42,50,72,.4); }
+.gs-foot button[hidden] { display:none; }
+.gs-foot .gs-exit { color:#a3362a; }
+.gs-foot .gs-go { margin-left:auto; padding:0 26px; background:#2a3248; border-color:#2a3248; color:#fff; }
+.gs-foot .gs-go:hover { background:#1d2436; }
+.gs button:focus-visible { outline:2px solid #06746a; outline-offset:2px; }
+/* the gear sits in the corner outside the arena minimap's circle (top right, 34% of the short side) */
+.gs-gear { position:fixed; z-index:110; top:calc(12px + env(safe-area-inset-top, 0px)); right:calc(12px + env(safe-area-inset-right, 0px));
+  display:none; align-items:center; justify-content:center; width:40px; height:40px; padding:0; border-radius:50%;
+  border:1px solid rgba(255,255,255,.55); background:rgba(240,240,245,.72); color:#2a3248; cursor:pointer;
+  box-shadow:0 2px 10px rgba(10,16,32,.25); }
+.gs-gear.on { display:flex; }
+.gs-gear:hover { background:rgba(240,240,245,.92); }
+.gs-gear:focus-visible { outline:2px solid #06746a; outline-offset:2px; }
+.gs-fps { position:fixed; z-index:110; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); left:calc(14px + env(safe-area-inset-left, 0px));
+  display:none; padding:4px 9px; border-radius:999px; background:rgba(12,16,28,.55); color:#eef2fa;
+  font:600 12px/1.2 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums; pointer-events:none; }
+.gs-fps.on { display:block; }
+@media (max-width:480px) {
+  .gs { border-radius:18px; }
+  .gs-top { padding:14px 10px 10px 18px; }
+  .gs-tabs { margin:0 12px; }
+  .gs-body { padding:4px 18px; }
+  .gs-foot { padding:10px 12px 12px; }
+  .gs-foot button { padding:0 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-back, .gs, .gs-sw > button, .gs-sw > button::after { transition:none; }
+}
 html.shop-open { overflow:hidden; }
 .shop-store { width:min(720px, calc(100vw - 32px)); max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px);
   margin:auto; padding:0; border:0; border-radius:16px; background:#f0f0f5; color:#2a3248;
@@ -476,7 +587,8 @@ var SHOP = (function(){
     return out;
   }
   function renderLegal(){
-    if(ui.legal){ ui.legal.textContent = ''; legalLinks(true).forEach(function(n){ ui.legal.appendChild(n); }); }
+    if(ui.legal){ ui.legal.textContent = ''; legalLinks(true).forEach(function(n){ ui.legal.appendChild(n); });
+      var gb = window.GFX && GFX.footer && GFX.footer(); if(gb) ui.legal.appendChild(gb); }   // GFX: the graphics level (once the 3D page has started)
     if(ui.storeLegal){
       ui.storeLegal.textContent = '';
       legalLinks(false).forEach(function(n){ ui.storeLegal.appendChild(n); });
@@ -516,20 +628,13 @@ var SHOP = (function(){
     return false;
   }
 
+  // MOBILE (2026-12-10): no footer row and no skip link (Zach asked for the text-only store and the small 2D row —
+  // its policy links, CONTACT and GRAPHICS — to go). Only the toast is built. The list itself stays for the one
+  // case the boot guard still opens it: a device where the 3D page cannot start (fallback()).
   function buildChrome(){
-    ui.skip = h('a', { class: 'shop-skip', href: '#', text: 'Skip to the text-only store',
-      onclick: function(e){ e.preventDefault(); openStore(); } });
-    ui.legal = h('nav', { class: 'shop-legal', 'aria-label': 'Store information' });
     ui.toast = h('div', { class: 'shop-toast', role: 'status', 'aria-live': 'polite' });
-    [ui.skip, ui.legal, ui.toast].forEach(isolate);
-    document.body.insertBefore(ui.skip, document.body.firstChild);
-    document.body.appendChild(ui.legal);
+    isolate(ui.toast);
     document.body.appendChild(ui.toast);
-    renderLegal();
-    setInterval(function(){
-      var on = atBottom() && !sceneBusy();
-      if(ui.legal.classList.contains('on') !== on) ui.legal.classList.toggle('on', on);
-    }, 200);
   }
 
   var toastTimer = 0;
@@ -699,8 +804,7 @@ var SHOP = (function(){
   }
   // ...and this when it started but hasn't drawn yet: point at the list without forcing it.
   function stalled(){
-    stallPin = true;
-    notify('Taking a while? “Text-only store”, at the bottom, has the whole collection as a list.', 15000);
+    stallPin = true;   // (MOBILE 2026-12-10: no notice — it pointed at the footer's TEXT-ONLY STORE, which is gone)
   }
 
   buildChrome();
@@ -711,7 +815,7 @@ var SHOP = (function(){
     bag: bag, subscribe: subscribe, onProducts: onProducts, products: function(){ return products; },
     add: add, addLine: addLine, removeAt: removeAt, setQty: setQty, count: count,
     priceLabel: priceLabel, money: money, variantFor: variantFor,
-    checkout: checkout, notify: notify, openStore: openStore, closeStore: closeStore, fallback: fallback, stalled: stalled
+    checkout: checkout, notify: notify, openStore: openStore, closeStore: closeStore, fallback: fallback, stalled: stalled, renderLegal: renderLegal
   };
 })();
 </script>
@@ -722,7 +826,7 @@ var SHOP = (function(){
      main thread on EVERY page view — including the 99% of visitors who never open the game.
      Both are fetched on demand instead; see loadLazyScript / ensurePeerJS / ensureTransformControls. -->
 <script>if(/[?&]runner(?:[=&]|$)/.test(location.search))document.write('<script src="tables.6094cedd84.js"><\/script>');</script>
-<script src="app.964cdd1efb.js"></script>
+<script src="app.05b5cc8b34.js"></script>
 <script>
 // ═══ VXT — THE VOLCANO TABLE ═══ (shared verbatim by the Forge packer in node and by the game: decode only there)
 // A polar heightfield round the vent — NA azimuths × NR rings (the rings' radii listed, finest at the vent) — with the
@@ -966,7 +1070,7 @@ var IXT = (function(){
 })();
 if(typeof module !== 'undefined') module.exports = IXT;
 </script>
-<!-- The runner's terrain tables (#ixtData, #vxtData) arrive in tables.6094cedd84.js, fetched by app.964cdd1efb.js. -->
+<!-- The runner's terrain tables (#ixtData, #vxtData) arrive in tables.6094cedd84.js, fetched by app.05b5cc8b34.js. -->
 
 </body>
 </html>
