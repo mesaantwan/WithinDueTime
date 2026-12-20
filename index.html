@@ -11,26 +11,24 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f0f0f5">
 <link rel="icon" href="data:,">
-<link rel="preload" as="script" href="app.3b389a608d.js">
-<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Lensflare.js">
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" fetchpriority="low">
+<link rel="preload" as="script" href="lib.bd158de13b.js">
+<link rel="preload" as="script" href="app.f5836413bd.js">
+<link rel="preload" as="fetch" crossorigin href="mark.e21f218eea.bin" fetchpriority="high">
+<link rel="preload" as="fetch" crossorigin href="rows.514623452e.bin">
+<link rel="preload" as="script" href="gltf.3cdaf1ada3.js" fetchpriority="low">
 <!-- No crossorigin on these two: three.js and its add-ons are plain script-tag loads, which use the
      credentialed connection. A crossorigin preconnect opens the OTHER (anonymous) one and is never used. -->
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://nztwe0-nf.myshopify.com" crossorigin>
 <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
-<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="https://nztwe0-nf.myshopify.com">
 <link rel="dns-prefetch" href="https://cdn.shopify.com">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
-body { font-family: Arial, sans-serif; background:#0a0a0a; overflow-x: hidden; height: 500vh; }
+body { font-family: Arial, sans-serif; background:#6fb8e0; overflow-x: hidden; height: 500vh; }
 #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; cursor: default; }
+/* BOOTX */ #poster { position:fixed; left:0; top:0; width:100%; height:100vh; overflow:hidden; pointer-events:none; }
 #canvas-container.dragging { cursor: grabbing; }
 #canvas-container.clickable { cursor: pointer; }
 #canvas-container.grabbable { cursor: grab; }
@@ -229,6 +227,109 @@ html.shop-open { overflow:hidden; }
 </head>
 <body>
 <div id="canvas-container"></div>
+<div id="poster" aria-hidden="true"></div>
+<script>
+// ══ THE OPENING, DRAWN BY THE PAGE ITSELF (BOOTX, 2026-12-20) ══════════════════════════════════
+// The sky and the mark drawing itself are on screen from the first packet that arrives, before any of
+// the 3D has been downloaded: flat outlines of the baked logo (its rim and three contours of its relief,
+// stacked so they turn like the solid), moved only with transforms, which the browser runs on its own
+// thread — so nothing the 3D does while it starts up can make the opening stutter. The 3D page starts
+// behind it, unseen; once the real logo is ready it takes the same angle (POSTER.angle) and the drawing
+// fades off it. Placed by the storefront camera's own formula (updateCamRadius). Written by
+// .load-harness/boot/boot-patches.js, which makes the outlines from HERO_LOGO_SOLID: do not edit here.
+var POSTER = (function(){
+  var C = {"base":15.6,"phoneFov":38,"phoneDist":2.41,"row":8.214199,"deskFov":38,"deskDist":1.58,"rate":0.37,"spin":1.9,"spinMs":900,"wire":260,"fill":440,"lap":50,"k":7.42108,"ox":0.00407,"oy":0.00041,"x0":-0.6122,"x1":0.45882,"y0":-0.60014,"y1":0.60824,"S":2000,"h":[0,0.01514,0.02811,0.03805],"col":["#dde4f3","#e9eefa","#f1f5fd","#f8faff"],"d":["M-914 913l53-44 32-24 50-32 55-30 45-19 38-11 28-3 26 3 17 6 18 10 77 48 49 27 46 23 40 17 47 17 49 15 58 14 84 16 28 8 12 6 11 12 14 25 13 27 14 37 21 66 15 73 2-21 3-61 5-344 3-86 4-23 6-21 20-46 19-33 19-22 24-18 35-18 78-33 39-21 48-32 43-37 32-32 29-36 22-34 42-74 33-52 37-50 16-17 13-10 24-13 31-13 38-12 43-12 88-16 96-11-112-15-84-16-37-10-32-11-32-14-20-11-20-17-20-25-32-46-34-60-35-53-49-65-34-37-48-41-30-20-31-19-44-23-95-38-17-15-16-19-16-25-15-26-29-70-4-378-4-164-4 31-9 44-11 41-16 48-14 35-14 29-12 18-15 14-12 7-18 5-95 19-58 15-53 16-49 19-59 26-49 26-49 29-70 48-63-6-18-3-25-8-32-14-52-28-53-32-34-25-56-47 88 119 28 42 23 42 15 34 9 34 4 34-1 13-3 12-13 25-35 54-28 48-24 47-22 48-18 50-17 50-15 60-16 78-6 21-7 12-15 14-22 13-25 12-37 14-38 10-37 9-100 16 94 14 43 10 39 11 37 13 25 11 20 12 14 12 7 12 7 23 19 85 14 55 15 47 20 53 22 51 25 49 26 44 41 62 8 16 2 10 0 12-5 43-13 39-19 42-17 32-21 31zM-365 256l-23-36-23-48-16-41-12-44-7-41-2-48 2-41 7-44 12-41 16-45 20-42 21-33 30-37 38-39 34-30 39-28 27-16 29-14 25-9 18-4 17-1 16 3 20 6 18 10 17 12 12 11 13 17 7 16 7 17 4 19 8 62 2 11 9-62 6-27 12-30 17-24 20-20 12-7 15-7 16-5 16-2 15 0 14 2 29 10 42 21 33 21 32 23 29 25 28 28 24 30 22 31 20 34 17 38 15 43 10 38 5 49 1 47-3 49-7 38-12 41-18 44-19 36-24 37-27 35-31 32-36 32-34 24-27 16-31 16-22 9-16 4-20 1-22-2-20-5-18-9-14-9-14-14-12-17-10-19-8-23-5-22-9-69-7 63-6 30-10 28-16 25-10 11-12 11-25 13-14 4-18 3-18 1-15-2-24-8-40-19-33-19-30-21-29-23-26-26-21-24zM-762 473l-28-48-24-49-21-48-17-47-19-69-13-61-4-37 2-24 9-20 20-22 21-15 21-8 32-6 36-1 67 2 29 4 29 11 40 22 28 21 26 27 12 16 10 18 32 79 15 30 17 30 22 32 18 24 26 28 27 27 47 38 52 34 38 19 71 30 29 14 22 18 16 18 16 25 17 35 11 32 10 41 6 44 2 49-1 56-2 14-4 8-12 17-11 11-11 4-17 2-34-1-39-5-41-9-45-11-47-15-40-14-40-16-36-17-42-22-32-19-46-30-22-17-9-10-6-10-5-15-3-17-1-18 2-21 7-36 9-22 15-22 27-35 37-42 5-8-11 6-59 46-22 13-22 12-21 8-21 7-20 3-28 2-15 0-12-2-12-6-9-6-20-25zM-889 -98l0-13 2-19 14-72 18-63 24-67 28-60 34-64 43-68 12-16 12-11 16-8 21-3 40 4 34 9 30 14 27 16 82 60-8-12-39-43-20-26-19-30-15-33-4-12-1-14 3-41 6-34 9-10 22-17 38-26 40-24 40-22 66-31 71-25 46-13 44-11 42-8 34-4 28-1 17 2 12 6 12 11 9 14 4 23 2 67-3 54-6 41-11 39-14 36-18 32-24 29-28 24-24 12-42 16-29 12-49 26-26 17-32 24-47 42-42 47-34 48-18 31-14 28-13 28-14 38-8 17-19 29-26 27-21 17-25 17-28 14-18 6-42 3-133 1-30-25-16-16-13-19zM-382 112l18 25 7 6 6 1 12-20 20-20 27-20 37-23 37-19 38-16 34-11 52-13-65-19-33-12-36-15-33-17-29-17-26-20-17-18-14-23-4-3-4 0-8 5-9 12-12 19-10 19-12 32-7 37 0 34 5 34 11 33zM113 3l48 12 28 9 36 14 39 20 35 21 25 18 23 22 16 22 6 2 9-5 11-15 16-28 10-23 6-26 3-21 2-28-1-22-6-30-12-31-23-41-9-12-7-5-7 7-17 24-13 13-21 18-29 18-34 18-34 15-36 13-68 20zM143 -892l42 9 53 16 51 18 56 23 54 24 57 29 48 27 70 42-19-18-21-16-41-27-41-24-118-63-131-64-50-29-33-26-26-27-17-26-8-26-3 44-1 110 42 0zM67 1025l2 30 7-22 17-29 20-26 23-21 61-34 188-94 90-49 38-24 27-19 27-23 10-11 2-4-5 1-11 11-24 17-86 49-74 38-61 27-65 24-68 21-49 9-48 3-11 3-7 9-3 16zM465 -558l12 7 21 18 80 80 6-31 8-24 15-33 22-40 22-34 27-37 29-36 42-47 8-11 2-6-4 0-6 7-19 19-60 51-45 35-27 19-37 22-40 19-25 9-28 5-4 3zM473 567l2 3 14 2 15 5 34 15 42 22 37 23 22 15 38 31 91 80-45-52-36-43-30-41-25-38-21-35-15-33-9-24-10-40-82 82-17 19z","M-594 39l13 8 43 35 38 42 11 21 27 64 10 15 3 11 11 15 4 11 29 43 38 46 27 26 24 21 9 7 9 5 9 8 21 15 55 32 25 12 8 1 7 6 23 11 26 14 33 25 20 21 20 30 14 27 29 65 7 8 1 5 7 10 9-3 0-8 8-10 12-29 32-64 19-28 12-14 19-16 29-20 44-25 59-29 6-6 9-2 15-9 7-7 6-1 14-10 8-8 6-2 33-27 23-22 33-38 16-22 6-12 5-5 11-22 8-10 11-21 37-56 41-51 35-38 9-8 20-11 37-19 35-13 31-14 14-9 3-12-3-4-16-10-98-44-19-13-20-17-32-37-23-31-38-62-9-9-18-28-20-28-12-13-18-26-28-33-29-27-12-8-6-6-17-13-17-10-15-12-13-6-10-7-52-27-37-17-38-21-11-8-15-16-28-39-20-34-31-60-7-11-1-6-4-5-8 4-2 0-6 8-35 76-19 32-22 27-17 17-19 16-16 10-55 27-7 5-23 9-21 11-12 10-7 2-11 10-13 6-50 39-36 35-17 22-8 7-12 15-3 8-15 17-12 19-3 10-7 8-4 12-7 8-7 15-31 71-20 29-22 23-27 24-52 36-22 17 1 12 4 6zM-161 433l-11-3-36-16-10-6-28-14-8-6-6-3-4-4-30-23-40-36-9-13-8-5-6-8-5-10-26-35-13-24-6-8-24-57-11-37-8-37-5-41-1-59 2-38 9-70 14-45 19-44 29-50 12-16 5-4 23-27 39-39 30-24 28-20 8-8 42-21 23-8 6-4 5 1 17-4 29-2 23 6 17 6 13 7 22 14 20 17 23 25 10 3 4 0 8-5 32-34 20-16 29-15 21-6 26-3 17 1 26 7 31 13 15 8 7 3 53 34 26 22 39 37 25 31 28 39 29 60 10 31 9 33 7 48 3 37-1 69-2 34-4 29-8 42-14 44-3 5-5 15-33 56-25 31-24 29-21 19-17 17-5 2-28 22-30 20-32 18-26 11-16 5-24 2-32-3-22-6-17-7-22-14-19-17-21-24-11-7-13 3-37 39-19 14-15 8-31 10-21 2-23 2zM-773 786l28-6 43-16 51-15 35-6 27 0 29 2 9-4 0-14-3-6-6-27-4-27-1-14 2-31 4-39-1-5 1-6-5-7-13-3-57 7-36 1-21-2-14-5-5 0-9-4-5 1-5-2-4 3-3 11 0 16-4 35-7 37-35 97-3 12 0 7zM-771 -724l18 45 12 42 6 50-1 22 3 8 15 0 23-8 15-3 22-1 18 2 67 7 13-7 1-16-5-29-1-33 8-73 3-5-4-13-37-2-73-12-80-28-20-5-11-1-5 3-3 10 7 24zM-369 104l3 3 8 4 14-2 6-3 75-50 49-28 8-6 5-2 7-6 7-15 0-2-15-15-90-52-56-38-13 0-9 6-12 15-13 30-6 20-4 24 1 35 5 27 12 30 12 19zM233 31l8 3 11 8 44 26 60 41 15 3 8-3 12-13 14-26 9-35 3-32-1-27-5-28-11-25-14-22-7-6-9-4-7 1-11 5-16 12-42 29-61 34-22 15-6 7-3 9 9 13 6 2 4 5zM-1038 28l52 24 18 10 29 22 7 11 7 6 4 6 7-1 6 0 19-33 15-20 20-20 24-20 6-9-1-5-8-11-38-38-39-55-12 2-23 25-26 20-34 18-46 22-14 9-7 11 6 9zM-75 -923l13 11 21 8 28 21 13 8 2 5 7-3 4-4 4-17 3-42-2-34-4-25-4-10-8-8-10 7-7 7-25 35-11 11-3 6-6 3-7 8-3 6zM-72 920l-2 9 7 8 2 4 20 19 37 49 11 7 4-6 4-2 6-21 2-21 1-23-2-23 1-8-1-14-6-19-4-3-8-1-4 5-10 5-12 11-8 5-18 11-10 2zM517 548l1 8 8 10 22 14 7 1 21 10 11 1 6 3 8-8 1-9-12-32-12-24-7-9-6-3-5 1-12 1-4 2-22 23zM534 -521l13 11 7 3 9 1 15-12 6-14 7-11 8-20 2-8 2-14-18-4-10 4-12 3-20 9-19 13-6 11 0 3 6 14zM98 -925l9 5 8 0 9-2 7-4-8-13-29-9-2 6 3 11z","M-103 -463l11 7 5 6 65 37 16 12 24 4 27-14 26-20 23-12 17-11 11-13-3-20-12-14-5-9-24-29-32-45-12-14-9-9-11-5-16 4-9 6-15 17-36 48-30 35-13 22-2 7zM-91 505l17 17 40 54 5 9 18 21 13 8 11 1 5-2 12-9 16-18 15-23 17-21 10-10 7-11 8-7 14-15 9-29-22-19-20-12-13-5-33-24-26-10-19 6-16 9-24 16-10 7-17 11-9 2-10 6-11 12 1 10 5 16zM-734 707l0 10 6 12 22 8 9-1 53-9 17-4 26-9 12-14 4-17-2-11 2-20-3-28-8-21-14-8-7-2-39-2-25 1-16 5-10 9-6 8-4 14-4 9-3 15-2 7-3 19-5 17zM502 72l5 13 7 7 5 2 13-3 7-4 9-9 12-4 6-7 5-2 5-6 9-4 38-23 12-10 8-10 3-17-9-12-13-11-56-39-12-6-21-17-24-1-6 11-4 14 0 15-3 17-1 32 1 39zM-714 -618l11 19 14 6 13 2 32 2 24-3 15-4 11-13 5-12 2-15 2-25-1-22-8-20-14-11-25-9-32-3-11-4-26 0-9-3-9 2-13 22 3 13 0 14zM-368 45l1 4 10 11 14 6 11-1 13-5 32-17 27-22 9-18-5-15-22-20-13-8-11-8-12-7-23-7-12 1-5 2-9 8-4 7-10 26 0 35 3 17zM266 0l16 28 31 23 13 7 15 3 14 3 13-3 5-4 5-7 10-19 3-19 0-24-11-33-9-10-19-6-19 4-42 25-17 16zM-974 25l9 8 29 15 22 0 29-25 8-19-2-14-8-15-20-18-14-6-19 3-8 6-8 3-16 10-7 10-12 13 0 2 4 17zM-541 44l18 10 24 9 12-15 5-32 0-13-3-31 1-4-2-10-10-17-9 0-10 2-17 10-24 22-17 20 6 24z","M-47 -508l-6 15 7 20 16 16 18 14 22 7 18-3 25-15 13-16 5-10-3-20-18-31-25-22-17-5-16 6-27 25zM-25 537l6 9 20 12 21-1 12-8 20-21 9-19 5-7 3-12 0-10-7-12-22-19-12-6-24-3-24 10-16 12-14 19-3 6 8 28zM-672 662l9 9 18-1 0-17-12-3-8 1zM-670 -663l1 4 6 5 12 4 6-5 1-4-6-5-16-2z"]}, box = document.getElementById('poster'), T = { live: false };
+  T.off = T.lift = function(){}; T.angle = function(){ return 0; };
+  try { if('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch(e){}
+  function touched(){ T.moved = true; }
+  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(function(t){ window.addEventListener(t, touched, { passive: true, once: true }); });
+  // Canvases painted while the page starts are kept in main memory. There are about forty (labels, icons, soft
+  // sprites), each painted once and handed to the 3D; drawn on the graphics card they each wait for its own
+  // pipelines to be built, and the first 3D frame waited over a second behind that queue.
+  var proto = HTMLCanvasElement.prototype, get = proto.getContext;
+  proto.getContext = function(type, opt){
+    if(type === '2d' && (!opt || opt.willReadFrequently === undefined)) opt = Object.assign({}, opt, { willReadFrequently: true });
+    return get.call(this, type, opt);
+  };
+  T.canvasDone = function(){ if(proto.getContext !== get) proto.getContext = get; };
+  if(!box || !box.animate || /[?&]noposter(?:[=&]|$)/.test(location.search)) return T;
+  var d = document, pics = [], EASE = 'cubic-bezier(.33333,0,.66667,1)';
+  var PAD = 0.006, x0 = C.x0 - PAD, y1 = C.y1 + PAD, hgt = C.y1 - C.y0 + 2 * PAD, wid = C.x1 - C.x0 + 2 * PAD, anims = [];
+  function el(css, kids){ var e = d.createElement('div'); e.style.cssText = css; (kids || []).forEach(function(k){ e.appendChild(k); }); return e; }
+  function u(v){ return 'calc(var(--u)*' + v.toFixed(5) + ')'; }
+  // Each outline is painted once, on the processor, into a picture the size it is shown at: drawn as live vectors they made
+  // a cold browser's graphics card build its path-drawing pipelines first, most of a second of nothing on the screen.
+  function pic(i, fill){ var c = d.createElement('canvas'); c.style.cssText = 'display:block;width:100%;height:100%'; pics.push({ c: c, i: i, fill: fill }); return c; }
+  function paint(px){
+    var s = px * Math.min(window.devicePixelRatio || 1, 2.5), w = Math.ceil(wid * s), h = Math.ceil(hgt * s);
+    pics.forEach(function(p){
+      if(p.c.width === w && p.c.height === h && p.done) return;
+      p.c.width = w; p.c.height = h; p.done = true;
+      var g = get.call(p.c, '2d', { willReadFrequently: true }), k = w / wid / C.S, path = new Path2D(C.d[p.i]);
+      g.setTransform(k, 0, 0, h / hgt / C.S, -x0 * k * C.S, y1 * h / hgt);
+      if(p.fill){ g.fillStyle = p.fill; g.fill(path); } else { g.lineWidth = s / px / k; g.strokeStyle = '#000'; g.stroke(path); }
+    });
+  }
+  // a window that opens downward (or, hide, closes downward) over what is inside it, by moving it one way and its contents the other
+  function wipe(inner, ms, delay, hide){
+    var a = hide ? 0 : -100, b = hide ? 100 : 0;
+    var i = el('position:absolute;inset:0;will-change:transform', [inner]), o = el('position:absolute;inset:0;overflow:hidden;will-change:transform', [i]);
+    [[o, 1], [i, -1]].forEach(function(p){
+      anims.push(p[0].animate([{ transform: 'translateY(' + a * p[1] + '%)' }, { transform: 'translateY(' + b * p[1] + '%)' }], { duration: ms, delay: delay, easing: EASE, fill: 'both' }));
+    });
+    return o;
+  }
+  function layer(z, kid){ return el('position:absolute;left:calc(50% + ' + u(x0 + C.ox) + ');top:calc(50% + ' + u(-y1 - C.oy) + ');width:' + u(wid) + ';height:' + u(hgt) + ';transform:translateZ(' + u(z) + ')', [kid]); }
+  var lays = [], fillAt = C.wire - C.lap, i;
+  for(i = C.d.length - 1; i > 0; i--) lays.push(layer(-C.h[i], wipe(pic(i, C.col[i]), C.fill, fillAt)));
+  lays.push(layer(0, wipe(pic(0, C.col[0]), C.fill, fillAt)));
+  var wire = layer(0.0005, wipe(wipe(pic(0, null), C.fill, fillAt, true), C.wire, 0));
+  lays.push(wire);
+  for(i = 1; i < C.d.length; i++) lays.push(layer(C.h[i], wipe(pic(i, C.col[i]), C.fill, fillAt)));
+  // (the turning boxes fill the screen: Chrome does not run an animation on a box of no size)
+  var p3 = 'position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;';
+  var spin = el(p3, lays), idle = el(p3, [spin]), high = el('position:absolute;inset:0;transform-style:preserve-3d;', [idle]), stage = el('position:absolute;inset:0;', [high]);
+  box.appendChild(stage);
+  var turn = idle.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(360deg)' }], { duration: 2 * Math.PI / C.rate * 1000, iterations: Infinity });
+  var come = spin.animate([{ transform: 'rotateY(' + (-C.spin) + 'rad)' }, { transform: 'rotateY(0rad)' }], { duration: C.spinMs, easing: 'cubic-bezier(.33333,1,.66667,1)', fill: 'both' });
+  // The store does not scroll like a page: its camera goes down the rows. y: how far above the camera the mark is (the 3D's
+  // own units). Until the 3D runs, the scroll says it (C.row: the first row's depth, a third of the whole way down)
+  var unit = 0, told = false;
+  function put(y){ high.style.transform = Math.abs(y) < 1e-4 ? '' : 'translateY(' + (-y * unit).toFixed(2) + 'px)'; }
+  T.lift = function(y){ told = true; put(y); };
+  window.addEventListener('scroll', function(){
+    if(told || !T.live) return;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if(max > 0) put(window.pageYOffset / max * 3 * C.row);
+  }, { passive: true });
+  function size(){
+    var W = window.innerWidth, H = window.innerHeight, a = W / H, por = a < 1;
+    var R = (por ? C.base + (1 / a - 1) * 3 : (C.base * 0.8 - Math.min((a - 1) / 1.5, 1) * 3.5) * 1.495) * (por ? C.phoneDist : C.deskDist);
+    var tan = Math.tan((por ? C.phoneFov : C.deskFov) * Math.PI / 360);
+    box.style.height = H + 'px';
+    var px = C.k * H / 2 / (tan * R);
+    unit = H / 2 / (tan * R);
+    box.style.setProperty('--u', px.toFixed(3) + 'px');
+    paint(px);
+    stage.style.perspective = (H / 2 / tan).toFixed(2) + 'px';
+  }
+  size(); window.addEventListener('resize', size);
+  function clock(a){ return Math.max(0, +a.currentTime || 0); }
+  T.live = true;
+  T.angle = function(){ var t = Math.min(1, clock(come) / C.spinMs), q = 1 - t; return C.rate * clock(turn) / 1000 - C.spin * q * q * q; };
+  T.drawn = function(){ return clock(come) >= Math.max(C.spinMs, fillAt + C.fill); };
+  // the drawing goes: ms > 0 fades it off what is behind it
+  T.off = function(ms){
+    if(!T.live) return; T.live = false; T.fading = true;
+    window.removeEventListener('resize', size);
+    function gone(){ T.fading = false; if(box.parentNode) box.parentNode.removeChild(box); }
+    if(!(ms > 0)){ gone(); return; }
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(gone, ms + 30);
+  };
+  return T;
+})();
+</script>
 <script>
 // ══ BOOT GUARD ══ If the 3D page can't start (no WebGL, three.js blocked, a startup crash), the
 // visitor is handed the text-only store (SHOP, next script) instead of a black screen. The red
@@ -269,7 +370,8 @@ html.shop-open { overflow:hidden; }
     }
     catch(err){ return true; }
   }
-  window.addEventListener('load', function(){
+  window.addEventListener('load', function(){ if(window.CHRYSOLIN_START === 'wait') window.CHRYSOLIN_START = guard; else guard(); });   // BOOTX: not before the scripts have run
+  function guard(){
     // Can't start at all: open the list straight away.
     var why = typeof THREE === 'undefined' ? 'three.js did not load (CDN blocked or offline?)'
             : noWebGL() ? 'WebGL is not available on this device/browser' : null;
@@ -282,7 +384,7 @@ html.shop-open { overflow:hidden; }
       box('page loaded but the 3D scene never started');
       if(window.SHOP) SHOP.stalled();
     }, 20000);
-  });
+  }
 })();
 </script>
 <script>
@@ -835,14 +937,12 @@ var SHOP = (function(){
   };
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Lensflare.js"></script>
 <!-- TransformControls (world editor, ?edit only) and PeerJS (co-op only) are deliberately NOT
      loaded here. Profiling the front page found PeerJS's module init alone burning ~1.6s of
      main thread on EVERY page view — including the 99% of visitors who never open the game.
      Both are fetched on demand instead; see loadLazyScript / ensurePeerJS / ensureTransformControls. -->
 <script>if(/[?&]runner(?:[=&]|$)/.test(location.search))document.write('<script src="tables.6094cedd84.js"><\/script>');</script>
-<script src="app.3b389a608d.js"></script>
+<script>(function(){var f=0,n=0,W=window;W.CHRYSOLIN_START="wait";function end(){if(--n)return;var g=W.CHRYSOLIN_START;W.CHRYSOLIN_START=1;if(typeof g==="function")g();}function go(){if(f)return;f=1;["lib.bd158de13b.js","app.f5836413bd.js"].forEach(function(u){var s=document.createElement("script");n++;s.async=false;s.onload=s.onerror=end;s.src=u;document.body.appendChild(s);});}try{new PerformanceObserver(function(l,o){if(l.getEntries().some(function(e){return e.name==="first-contentful-paint";})){o.disconnect();setTimeout(go,0);}}).observe({type:"paint",buffered:true});}catch(e){requestAnimationFrame(function(){requestAnimationFrame(go);});}setTimeout(go,document.hidden?60:700);})();</script>
 <script>
 // ═══ VXT — THE VOLCANO TABLE ═══ (shared verbatim by the Forge packer in node and by the game: decode only there)
 // A polar heightfield round the vent — NA azimuths × NR rings (the rings' radii listed, finest at the vent) — with the
@@ -1086,7 +1186,7 @@ var IXT = (function(){
 })();
 if(typeof module !== 'undefined') module.exports = IXT;
 </script>
-<!-- The runner's terrain tables (#ixtData, #vxtData) arrive in tables.6094cedd84.js, fetched by app.3b389a608d.js. -->
+<!-- The runner's terrain tables (#ixtData, #vxtData) arrive in tables.6094cedd84.js, fetched by app.f5836413bd.js. -->
 
 </body>
 </html>
