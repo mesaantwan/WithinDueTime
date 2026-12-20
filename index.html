@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f0f0f5">
 <link rel="icon" href="data:,">
-<link rel="preload" as="script" href="app.05b5cc8b34.js">
+<link rel="preload" as="script" href="app.3b389a608d.js">
 <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Lensflare.js">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" fetchpriority="low">
@@ -343,13 +343,23 @@ var SHOP = (function(){
   var PRODUCTS_Q = 'query($after:String){products(first:250,after:$after){pageInfo{hasNextPage endCursor}' +
     'nodes{id title handle productType vendor description' +
     ' images(first:20){nodes{url altText}}' +
-    ' variants(first:100){nodes{id title availableForSale price{amount currencyCode} selectedOptions{name value}}}}}}';
+    ' variants(first:100){nodes{id title availableForSale price{amount currencyCode} selectedOptions{name value} image{url}}}}}}';
+
+  var COLOR_OPT = /colou?r/i, SIZE_OPT = /size/i;
+  function optOf(v, re){ var o = v.selectedOptions || []; for(var i = 0; i < o.length; i++) if(re.test(o[i].name)) return o[i].value; return ''; }
 
   // The shape the 3D floors were built around (it is what the Buy Button SDK used to hand back),
   // so one object serves the wheel, the detail view, the bag and the text-only store.
   function siteProduct(n){
     var vs = n.variants.nodes.map(function(v){
-      return { id: v.id, title: v.title, available: v.availableForSale, price: v.price, selectedOptions: v.selectedOptions || [] };
+      return { id: v.id, title: v.title, available: v.availableForSale, price: v.price, selectedOptions: v.selectedOptions || [], image: v.image ? v.image.url : '' };
+    });
+    // THE LAUNCH STOCK (2026-12-19): sizes and colours are separate choices — the size track, and one photo tile a colour.
+    var colors = [], named = [];
+    vs.forEach(function(v){
+      var c = optOf(v, COLOR_OPT), z = optOf(v, SIZE_OPT);
+      if(c && !colors.some(function(q){ return q.name === c; })) colors.push({ name: c, image: v.image });
+      if(z && named.indexOf(z) < 0) named.push(z);
     });
     var sizes = [], lo = Infinity, hi = 0, any = false;
     vs.forEach(function(v){
@@ -358,8 +368,10 @@ var SHOP = (function(){
       var a = parseFloat(v.price && v.price.amount);
       if(a >= 0){ lo = Math.min(lo, a); hi = Math.max(hi, a); }
     });
+    if(named.length || colors.length) sizes = named;
     var imgs = n.images.nodes;
     var p = {
+      colors: colors,
       id: n.id,
       shopifyId: n.id,
       name: n.title,
@@ -426,27 +438,30 @@ var SHOP = (function(){
   // ── the bag ────────────────────────────────────────────────────────────────
   // The variant a size label means. A product with sizes and no matching size gets NOTHING —
   // the old code fell back to the first size in stock, which ships the wrong garment.
-  function variantFor(p, sizeLabel){
+  function hasOpt(v, label){
+    if(v.title === label) return true;
+    var o = v.selectedOptions || [];
+    for(var j = 0; j < o.length; j++) if(o[j].value === label) return true;
+    return false;
+  }
+  function variantFor(p, sizeLabel, color){
     var vs = p && p.shopifyVariants;
     if(!vs || !vs.length) return null;
-    if(vs.length === 1) return vs[0];
+    if(color) vs = vs.filter(function(v){ return optOf(v, COLOR_OPT) === color; });
+    if(vs.length === 1 && !(p.sizes && p.sizes.length > 1 && sizeLabel && !hasOpt(vs[0], sizeLabel))) return vs[0];
     if(!sizeLabel) return null;
-    for(var i = 0; i < vs.length; i++){
-      if(vs[i].title === sizeLabel) return vs[i];
-      var o = vs[i].selectedOptions;
-      for(var j = 0; j < o.length; j++) if(o[j].value === sizeLabel) return vs[i];
-    }
+    for(var i = 0; i < vs.length; i++) if(hasOpt(vs[i], sizeLabel)) return vs[i];
     return null;
   }
   function no(msg){ return { ok: false, msg: msg }; }
   function label(it){ return it.name + (it.size ? ' (' + it.size + ')' : ''); }
 
   // Only something checkout can actually sell gets into the bag, and a refusal says why.
-  function add(p, sizeLabel){
+  function add(p, sizeLabel, color){
     if(!p || !p.shopifyVariants || !p.shopifyVariants.length) return no('This piece isn’t for sale online yet.');
     if(p.sold) return no(p.name + ' is sold out.');
-    var v = variantFor(p, sizeLabel);
-    if(!v) return no(sizeLabel ? p.name + ' doesn’t come in ' + sizeLabel + '.' : 'Choose a size for ' + p.name + ' first.');
+    var v = variantFor(p, sizeLabel, color);
+    if(!v) return no(sizeLabel ? p.name + ' doesn’t come in ' + (color ? color + ', ' : '') + sizeLabel + '.' : 'Choose a size for ' + p.name + ' first.');
     if(!v.available) return no(p.name + (p.shopifyVariants.length > 1 ? ' in ' + v.title : '') + ' is sold out.');
     var price = parseFloat(v.price && v.price.amount);
     if(!(price > 0)) return no(p.name + ' isn’t for sale yet.');
@@ -454,11 +469,11 @@ var SHOP = (function(){
     // toggle's stand-in). That pick can't choose a variant, so it rides to the order as a "Size"
     // line note, and each size is its own bag line.
     var real = p.shopifyVariants.length > 1;
-    var note = !real && sizeLabel && sizeLabel !== v.title ? sizeLabel : '';
+    var note = sizeLabel && !hasOpt(v, sizeLabel) ? sizeLabel : '';   // (colours but no sizes listed: the size is still a note)
     return { ok: true, item: addLine({
       cartId: v.id + (note ? '|' + note : ''), id: p.id, variantId: v.id, name: p.name, price: price,
       currency: (v.price && v.price.currencyCode) || 'USD',
-      size: real ? v.title : note,
+      size: real ? v.title + (note ? ' / ' + note : '') : note,
       attrs: note ? [{ key: 'Size', value: note }] : undefined
     }) };
   }
@@ -733,7 +748,8 @@ var SHOP = (function(){
         else if(!picked){ o.selected = true; picked = true; }
         sel.appendChild(o);
       });
-      info.push(h('label', { class: 'shop-size' }, ['Size ', sel]));
+      if(p.colors && p.colors.length) sel.setAttribute('aria-label', 'Colour and size for ' + p.name);
+      info.push(h('label', { class: 'shop-size' }, [p.colors && p.colors.length ? 'Option ' : 'Size ', sel]));
     } else if(!p.sold && p.price > 0){
       sel = h('select', { 'aria-label': 'Size for ' + p.name });
       STAND_IN_SIZES.forEach(function(s){
@@ -826,7 +842,7 @@ var SHOP = (function(){
      main thread on EVERY page view — including the 99% of visitors who never open the game.
      Both are fetched on demand instead; see loadLazyScript / ensurePeerJS / ensureTransformControls. -->
 <script>if(/[?&]runner(?:[=&]|$)/.test(location.search))document.write('<script src="tables.6094cedd84.js"><\/script>');</script>
-<script src="app.05b5cc8b34.js"></script>
+<script src="app.3b389a608d.js"></script>
 <script>
 // ═══ VXT — THE VOLCANO TABLE ═══ (shared verbatim by the Forge packer in node and by the game: decode only there)
 // A polar heightfield round the vent — NA azimuths × NR rings (the rings' radii listed, finest at the vent) — with the
@@ -1070,7 +1086,7 @@ var IXT = (function(){
 })();
 if(typeof module !== 'undefined') module.exports = IXT;
 </script>
-<!-- The runner's terrain tables (#ixtData, #vxtData) arrive in tables.6094cedd84.js, fetched by app.05b5cc8b34.js. -->
+<!-- The runner's terrain tables (#ixtData, #vxtData) arrive in tables.6094cedd84.js, fetched by app.3b389a608d.js. -->
 
 </body>
 </html>
